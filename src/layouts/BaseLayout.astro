@@ -1,0 +1,41 @@
+---
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/jetbrains-mono";
+import "../styles/global.css";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import GlobalMotion from "../components/GlobalMotion.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Andrew — Emerging Technology Writer",
+  description = "Research-led writing on artificial intelligence, decentralized infrastructure, crypto, and emerging technology.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content="#05060a" />
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2305060a%22/><path d=%22M15 47 29 17h7l13 30h-8l-3-8H26l-3 8h-8Zm14-15h6l-3-8-3 8Z%22 fill=%22%23c9b7ff%22/></svg>" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <GlobalMotion />
+    <SiteHeader />
+    <slot />
+    <SiteFooter />
+  </body>
+</html>

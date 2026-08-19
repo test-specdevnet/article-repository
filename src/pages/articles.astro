@@ -1,0 +1,30 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ArticleIndex from "../components/ArticleIndex.astro";
+import { articles, categories } from "../data/catalog";
+---
+
+<BaseLayout
+  title="Complete Article Index — Andrew"
+  description={`Search all ${articles.length} published articles and video scripts by Andrew.`}
+>
+  <main id="main-content">
+    <section class="collection-hero">
+      <div class="collection-hero__inner page-shell">
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Index</span></nav>
+        <div class="collection-hero__content">
+          <div>
+            <span class="collection-hero__index">00 / Complete catalog</span>
+            <h1>The archive.</h1>
+          </div>
+          <div class="collection-hero__meta">
+            <p>One searchable record of the complete portfolio, spanning {categories.length} editorial beats.</p>
+            <strong class="collection-hero__count">{articles.length}<small>Published works</small></strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ArticleIndex entries={articles} showFilters searchLabel="Search all published work" />
+  </main>
+</BaseLayout>

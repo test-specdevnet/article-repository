@@ -1,0 +1,127 @@
+---
+import {
+  categories,
+  formatPublishedDate,
+  type Article,
+} from "../data/catalog";
+
+interface Props {
+  entries: Article[];
+  showFilters?: boolean;
+  searchLabel?: string;
+}
+
+const {
+  entries,
+  showFilters = false,
+  searchLabel = "Search this collection",
+} = Astro.props;
+---
+
+<section class="article-index page-shell" data-article-index aria-labelledby="article-index-heading">
+  <h2 class="sr-only" id="article-index-heading">Article index</h2>
+
+  <div class="index-controls">
+    <div class="search-field">
+      <label for="article-search">Search</label>
+      <input
+        id="article-search"
+        type="search"
+        placeholder={searchLabel}
+        autocomplete="off"
+        data-article-search
+      />
+    </div>
+    <p class="result-count" aria-live="polite" data-result-count>{entries.length} articles in view</p>
+  </div>
+
+  {
+    showFilters && (
+      <div class="filter-list" role="group" aria-label="Filter by category">
+        <button class="filter-button is-active" type="button" data-category-filter="all" aria-pressed="true">
+          All / {entries.length}
+        </button>
+        {categories.map((category) => (
+          <button
+            class="filter-button"
+            type="button"
+            data-category-filter={category.slug}
+            aria-pressed="false"
+          >
+            {category.shortLabel} / {category.count}
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  <div class="article-list" data-article-list>
+    {
+      entries.map((article) => (
+        <a
+          class="article-row"
+          href={article.url}
+          target="_blank"
+          rel="noreferrer"
+          data-track
+          data-article-row
+          data-category={article.category}
+          data-search={`${article.title} ${article.source}`.toLowerCase()}
+        >
+          <span class="article-row__title">{article.title}</span>
+          <span class="article-row__source">{article.source}</span>
+          <time class="article-row__date" datetime={article.publishedAt ?? undefined}>
+            {formatPublishedDate(article.publishedAt, true)}
+          </time>
+          <span class="article-row__arrow" aria-hidden="true">↗</span>
+        </a>
+      ))
+    }
+  </div>
+
+  <div class="empty-state" data-empty-state>
+    <p>No matching signals.<br />Try a broader search.</p>
+  </div>
+</section>
+
+<script>
+  const indexRoot = document.querySelector<HTMLElement>("[data-article-index]");
+
+  if (indexRoot) {
+    const search = indexRoot.querySelector<HTMLInputElement>("[data-article-search]");
+    const rows = [...indexRoot.querySelectorAll<HTMLElement>("[data-article-row]")];
+    const count = indexRoot.querySelector<HTMLElement>("[data-result-count]");
+    const empty = indexRoot.querySelector<HTMLElement>("[data-empty-state]");
+    const filters = [...indexRoot.querySelectorAll<HTMLButtonElement>("[data-category-filter]")];
+    let selectedCategory = "all";
+
+    const update = () => {
+      const query = search?.value.trim().toLowerCase() ?? "";
+      let visible = 0;
+
+      rows.forEach((row) => {
+        const matchesSearch = !query || row.dataset.search?.includes(query);
+        const matchesCategory = selectedCategory === "all" || row.dataset.category === selectedCategory;
+        const shouldShow = Boolean(matchesSearch && matchesCategory);
+        row.hidden = !shouldShow;
+        if (shouldShow) visible += 1;
+      });
+
+      if (count) count.textContent = `${visible} ${visible === 1 ? "article" : "articles"} in view`;
+      empty?.classList.toggle("is-visible", visible === 0);
+    };
+
+    search?.addEventListener("input", update);
+    filters.forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedCategory = button.dataset.categoryFilter ?? "all";
+        filters.forEach((candidate) => {
+          const active = candidate === button;
+          candidate.classList.toggle("is-active", active);
+          candidate.setAttribute("aria-pressed", String(active));
+        });
+        update();
+      });
+    });
+  }
+</script>

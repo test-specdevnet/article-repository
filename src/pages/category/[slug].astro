@@ -1,0 +1,46 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ArticleIndex from "../../components/ArticleIndex.astro";
+import {
+  categories,
+  getArticlesByCategory,
+  type CategorySlug,
+} from "../../data/catalog";
+
+export function getStaticPaths() {
+  return categories.map((category) => ({
+    params: { slug: category.slug },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props as { category: (typeof categories)[number] };
+const entries = getArticlesByCategory(category.slug as CategorySlug);
+---
+
+<BaseLayout
+  title={`${category.label} Writing — Andrew`}
+  description={`${entries.length} published pieces by Andrew covering ${category.description.toLowerCase()}`}
+>
+  <main id="main-content">
+    <section class="collection-hero">
+      <div class="collection-hero__inner page-shell">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a><span>/</span><span>{category.shortLabel}</span>
+        </nav>
+        <div class="collection-hero__content">
+          <div>
+            <span class="collection-hero__index">{category.index} / Editorial collection</span>
+            <h1>{category.label}</h1>
+          </div>
+          <div class="collection-hero__meta">
+            <p>{category.description}</p>
+            <strong class="collection-hero__count">{entries.length}<small>Published works</small></strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ArticleIndex entries={entries} searchLabel={`Search ${category.shortLabel.toLowerCase()} writing`} />
+  </main>
+</BaseLayout>
