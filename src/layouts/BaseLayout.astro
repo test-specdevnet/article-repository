@@ -9,11 +9,13 @@ import GlobalMotion from "../components/GlobalMotion.astro";
 interface Props {
   title?: string;
   description?: string;
+  showFooter?: boolean;
 }
 
 const {
-  title = "Andrew — Emerging Technology Writer",
-  description = "Research-led writing on artificial intelligence, decentralized infrastructure, crypto, and emerging technology.",
+  title = "Andrew's Article Portfolio",
+  description = "Research-led writing on AI, decentralized infrastructure, and governing policies around emergent tech.",
+  showFooter = true,
 } = Astro.props;
 ---
 
@@ -36,6 +38,6 @@ const {
     <GlobalMotion />
     <SiteHeader />
     <slot />
-    <SiteFooter />
+    {showFooter && <SiteFooter />}
   </body>
 </html>

@@ -16,6 +16,21 @@ const {
   showFilters = false,
   searchLabel = "Search this collection",
 } = Astro.props;
+
+const getSearchText = (article: Article) => {
+  const category = categories.find((candidate) => candidate.slug === article.category);
+  return [
+    article.title,
+    article.description,
+    article.source,
+    category?.label,
+    category?.shortLabel,
+    category?.description,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+};
 ---
 
 <section class="article-index page-shell" data-article-index aria-labelledby="article-index-heading">
@@ -66,7 +81,7 @@ const {
           data-track
           data-article-row
           data-category={article.category}
-          data-search={`${article.title} ${article.source}`.toLowerCase()}
+          data-search={getSearchText(article)}
         >
           <span class="article-row__title">{article.title}</span>
           <span class="article-row__source">{article.source}</span>
@@ -97,10 +112,12 @@ const {
 
     const update = () => {
       const query = search?.value.trim().toLowerCase() ?? "";
+      const terms = query.split(/\s+/).filter(Boolean);
       let visible = 0;
 
       rows.forEach((row) => {
-        const matchesSearch = !query || row.dataset.search?.includes(query);
+        const searchable = row.dataset.search ?? "";
+        const matchesSearch = terms.length === 0 || terms.every((term) => searchable.includes(term));
         const matchesCategory = selectedCategory === "all" || row.dataset.category === selectedCategory;
         const shouldShow = Boolean(matchesSearch && matchesCategory);
         row.hidden = !shouldShow;

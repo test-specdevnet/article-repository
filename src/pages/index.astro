@@ -2,18 +2,14 @@
 import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import heroSpace from "../assets/hero-space.png";
-import {
-  articles,
-  categories,
-  formatPublishedDate,
-  getCategory,
-  sourceCount,
-} from "../data/catalog";
-
-const latest = articles.filter((article) => article.publishedAt).slice(0, 5);
+import { articles, categories } from "../data/catalog";
 ---
 
-<BaseLayout>
+<BaseLayout
+  title="Andrew's Article Portfolio"
+  description={`Explore ${articles.length} published articles featuring research-led writing on AI, decentralized infrastructure, and governing policies around emergent tech.`}
+  showFooter={false}
+>
   <main id="main-content">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__visual" aria-hidden="true">
@@ -31,33 +27,26 @@ const latest = articles.filter((article) => article.publishedAt).slice(0, 5);
 
       <div class="hero__content">
         <div class="hero__intro">
-          <p class="kicker">Emerging technology writer / Toronto</p>
-          <h1 class="hero__name" id="hero-title">Andrew<span class="hero__name-dot">.</span></h1>
-          <p class="hero__statement">Signals from the <em>frontier.</em></p>
+          <p class="kicker">Emerging technology writer</p>
+          <h1 class="hero__name" id="hero-title">Andrew's Article<br /><span>Portfolio</span></h1>
         </div>
 
         <div class="hero__lower">
           <p class="hero__summary">
-            Research-led writing on artificial intelligence, decentralized infrastructure, crypto, and the
-            policies surrounding them.
+            Explore {articles.length} published articles featuring research-led writing on AI, decentralized
+            infrastructure, and governing policies around emergent tech.
           </p>
-          <div class="hero__metrics" aria-label="Portfolio statistics">
-            <p class="metric"><strong>{articles.length}</strong><span>Published works</span></p>
-            <p class="metric"><strong>{categories.length}</strong><span>Editorial beats</span></p>
-            <p class="metric"><strong>{sourceCount}</strong><span>Platforms</span></p>
-          </div>
           <a class="text-link" href="#work">Explore the work <span aria-hidden="true">↓</span></a>
         </div>
       </div>
     </section>
 
     <section class="section section--ruled page-shell" id="work">
-      <div class="section-heading" data-reveal>
-        <div class="section-heading__side">
-          <p class="kicker">Six editorial constellations</p>
-          <p>Every piece is indexed by subject, source, and publication context.</p>
-        </div>
-        <h2>Choose a <em>signal.</em></h2>
+      <div class="section-heading section-heading--stacked" data-reveal>
+        <h2>Choose an <em>Article</em></h2>
+        <p class="section-heading__subtitle">
+          Every piece is indexed by subject, source, and publication context.
+        </p>
       </div>
 
       <div class="category-grid" data-reveal>
@@ -75,39 +64,6 @@ const latest = articles.filter((article) => article.publishedAt).slice(0, 5);
             </a>
           ))
         }
-      </div>
-    </section>
-
-    <section class="section section--ruled page-shell">
-      <div class="section-heading" data-reveal>
-        <div class="section-heading__side">
-          <p class="kicker">Recent transmissions</p>
-          <p>The newest additions across AI, decentralized compute, and the Flux ecosystem.</p>
-        </div>
-        <h2>Latest from the <em>field.</em></h2>
-      </div>
-
-      <div class="latest-list" data-reveal>
-        {
-          latest.map((article) => (
-            <a class="latest-item" href={article.url} target="_blank" rel="noreferrer">
-              <time class="latest-item__date" datetime={article.publishedAt ?? undefined}>
-                {formatPublishedDate(article.publishedAt, true)}
-              </time>
-              <span class="latest-item__category">{getCategory(article.category)?.shortLabel}</span>
-              <span class="latest-item__title">{article.title}</span>
-              <span class="latest-item__arrow" aria-hidden="true">↗</span>
-            </a>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="archive-cta page-shell" data-reveal>
-      <h2 class="archive-cta__title">Every idea leaves a <em>trace.</em></h2>
-      <div class="archive-cta__side">
-        <p>Search the complete body of work across every category and publication.</p>
-        <a class="text-link" href="/articles/">Open the full index <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   </main>

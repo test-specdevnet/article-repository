@@ -1,5 +1,8 @@
 ---
+import { categories } from "../data/catalog";
+
 const pathname = Astro.url.pathname;
+const onCategoryPage = pathname.startsWith("/category/");
 ---
 
 <header class="site-header" data-site-header>
@@ -10,12 +13,64 @@ const pathname = Astro.url.pathname;
 
   <nav class="site-nav" aria-label="Primary navigation">
     <a class:list={["site-nav__link", { "is-active": pathname === "/" }]} href="/#work">Work</a>
-    <a
-      class:list={["site-nav__link", { "is-active": pathname.includes("artificial-intelligence") }]}
-      href="/category/artificial-intelligence/">AI</a
-    >
+
+    <div class="site-nav__menu" data-category-menu>
+      <button
+        class:list={["site-nav__link", "site-nav__trigger", { "is-active": onCategoryPage }]}
+        type="button"
+        aria-expanded="false"
+        aria-controls="category-navigation"
+        data-category-trigger
+      >
+        Categories <span aria-hidden="true">⌄</span>
+      </button>
+      <div class="site-nav__dropdown" id="category-navigation" data-category-dropdown hidden>
+        <p class="site-nav__dropdown-label">Article categories</p>
+        {
+          categories.map((category) => (
+            <a
+              class:list={["site-nav__category", { "is-active": pathname === `/category/${category.slug}/` }]}
+              href={`/category/${category.slug}/`}
+            >
+              <span>{category.index}</span>
+              <strong>{category.label}</strong>
+              <small>{category.count}</small>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
     <a class:list={["site-nav__link", { "is-active": pathname === "/articles/" }]} href="/articles/"
       >Index</a
     >
+    <a class="site-nav__link" href="/articles/#article-search">Search</a>
   </nav>
 </header>
+
+<script>
+  const menu = document.querySelector<HTMLElement>("[data-category-menu]");
+  const trigger = menu?.querySelector<HTMLButtonElement>("[data-category-trigger]");
+  const dropdown = menu?.querySelector<HTMLElement>("[data-category-dropdown]");
+
+  const setMenuOpen = (open: boolean) => {
+    if (!trigger || !dropdown || !menu) return;
+    trigger.setAttribute("aria-expanded", String(open));
+    dropdown.hidden = !open;
+    menu.classList.toggle("is-open", open);
+  };
+
+  trigger?.addEventListener("click", () => {
+    setMenuOpen(trigger.getAttribute("aria-expanded") !== "true");
+  });
+
+  document.addEventListener("pointerdown", (event) => {
+    if (menu && !menu.contains(event.target as Node)) setMenuOpen(false);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || trigger?.getAttribute("aria-expanded") !== "true") return;
+    setMenuOpen(false);
+    trigger?.focus();
+  });
+</script>
